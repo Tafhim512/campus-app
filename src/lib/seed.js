@@ -1,13 +1,15 @@
-import getDb from './db';
-import { initializeDatabase } from './db';
-import { hashPassword } from './auth';
+import getDb from './db.js';
+import { initializeDatabase } from './db.js';
+import bcrypt from 'bcryptjs';
 import { v4 as uuid } from 'uuid';
+
+const hashPassword = (password) => bcrypt.hashSync(password, 10);
 
 let seeded = false;
 
 export default async function seed() {
   if (seeded) return;
-  const db = getDb();
+  const db = await getDb();
 
   try {
     const existingUni = await db.prepare('SELECT id FROM universities LIMIT 1').get();
