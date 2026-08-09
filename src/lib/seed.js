@@ -7,20 +7,6 @@ const hashPassword = (password) => bcrypt.hashSync(password, 10);
 
 let seeded = false;
 
-export async function backfillDemo() {
-  const db = await getDb();
-  const demoEmails = [
-    'arif@iubat.edu', 'sarah@iubat.edu', 'mehedi@iubat.edu', 'fatima@iubat.edu',
-    'tanvir@iubat.edu', 'nusrat@iubat.edu', 'rakib@iubat.edu', 'tasnim@iubat.edu',
-    'imran@iubat.edu', 'priya@iubat.edu', 'sohel@iubat.edu', 'maliha@iubat.edu',
-    'rifat@iubat.edu', 'zara@iubat.edu', 'kabir@iubat.edu', 'admin@iubat.edu'
-  ];
-  for (const email of demoEmails) {
-    await db.prepare('UPDATE users SET is_demo = 1 WHERE email = ?').run(email);
-  }
-  await db.prepare('UPDATE posts SET is_demo = 1 WHERE user_id IN (SELECT id FROM users WHERE is_demo = 1)').run();
-}
-
 export default async function seed() {
   if (seeded) return;
   const db = await getDb();
