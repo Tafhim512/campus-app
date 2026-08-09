@@ -6,7 +6,7 @@ import { NextResponse } from 'next/server';
 export async function GET(request) {
   try {
     await ensureReady();
-    const db = getDb();
+    const db = await getDb();
     const { searchParams } = new URL(request.url);
     const action = searchParams.get('action');
     const session = await getSession();
@@ -285,7 +285,7 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     await ensureReady();
-    const db = getDb();
+    const db = await getDb();
     const session = await getSession();
     if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 

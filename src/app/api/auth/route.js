@@ -6,7 +6,7 @@ import { NextResponse } from 'next/server';
 export async function POST(request) {
   try {
     await ensureReady();
-    const db = getDb();
+    const db = await getDb();
     const body = await request.json();
     const { action, ...data } = body;
 

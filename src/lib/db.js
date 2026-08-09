@@ -5,7 +5,7 @@ let pgPool;
 let sqliteDb;
 const usePostgres = !!process.env.DATABASE_URL;
 
-export default function getDb() {
+export default async function getDb() {
   if (usePostgres) {
     if (!pgPool) {
       pgPool = new Pool({
@@ -82,7 +82,7 @@ export async function ensureReady() {
 }
 
 export async function initializeDatabase() {
-  const db = getDb();
+  const db = await getDb();
   await db.exec(`
     CREATE TABLE IF NOT EXISTS universities (
       id VARCHAR(255) PRIMARY KEY,
