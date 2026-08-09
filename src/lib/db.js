@@ -73,12 +73,27 @@ function convertParams(sql, params) {
   return { text, values: params.slice(0, i) };
 }
 
-let initialized = false;
+let readyPromise = null;
 export async function ensureReady() {
-  if (!initialized) {
-    await initializeDatabase();
-    initialized = true;
+  if (!readyPromise) {
+    // Single in-flight init across all concurrent requests on this instance,
+    // so we never run CREATE TABLE / first connection twice and 500 on cold start.
+    readyPromise = (async () => {
+      let lastErr;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          await initializeDatabase();
+          return;
+        } catch (err) {
+          lastErr = err;
+          await new Promise((r) => setTimeout(r, 300 * attempt));
+        }
+      }
+      readyPromise = null; // allow a future retry instead of staying broken
+      throw lastErr;
+    })();
   }
+  return readyPromise;
 }
 
 export async function initializeDatabase() {
