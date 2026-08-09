@@ -311,4 +311,7 @@ export async function initializeDatabase() {
     ALTER TABLE users ADD COLUMN IF NOT EXISTS is_demo INT DEFAULT 0;
     ALTER TABLE posts ADD COLUMN IF NOT EXISTS is_demo INT DEFAULT 0;
   `);
+  // Idempotent: flag sample data so real students never see fictional activity.
+  const { backfillDemo } = await import('./seed.js');
+  await backfillDemo();
 }
