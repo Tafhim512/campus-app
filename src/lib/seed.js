@@ -13,7 +13,21 @@ export default async function seed() {
 
   try {
     const existingUni = await db.prepare('SELECT id FROM universities LIMIT 1').get();
-    if (existingUni) { seeded = true; return; }
+    if (existingUni) {
+      // Backfill demo flags on data seeded by an older version (idempotent).
+      const demoEmails = [
+        'arif@iubat.edu', 'sarah@iubat.edu', 'mehedi@iubat.edu', 'fatima@iubat.edu',
+        'tanvir@iubat.edu', 'nusrat@iubat.edu', 'rakib@iubat.edu', 'tasnim@iubat.edu',
+        'imran@iubat.edu', 'priya@iubat.edu', 'sohel@iubat.edu', 'maliha@iubat.edu',
+        'rifat@iubat.edu', 'zara@iubat.edu', 'kabir@iubat.edu', 'admin@iubat.edu'
+      ];
+      for (const email of demoEmails) {
+        await db.prepare('UPDATE users SET is_demo = 1 WHERE email = ?').run(email);
+      }
+      await db.prepare('UPDATE posts SET is_demo = 1 WHERE user_id IN (SELECT id FROM users WHERE is_demo = 1)').run();
+      seeded = true;
+      return;
+    }
 
     const uniId = uuid();
     await db.prepare('INSERT INTO universities (id, name, short_name, color) VALUES (?, ?, ?, ?)').run(
@@ -92,9 +106,9 @@ export default async function seed() {
     for (const s of students) {
       const userId = uuid();
       userIds.push(userId);
-      await db.prepare(`INSERT INTO users (id, university_id, department_id, email, password_hash, name, bio, semester, year, role) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+      await db.prepare(`INSERT INTO users (id, university_id, department_id, email, password_hash, name, bio, semester, year, role, is_demo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
         userId, uniId, deptIds[s.dept], s.email, passwordHash, s.name, s.bio, s.semester,
-        s.semester <= 2 ? '1st Year' : s.semester <= 4 ? '2nd Year' : s.semester <= 6 ? '3rd Year' : '4th Year', 'student'
+        s.semester <= 2 ? '1st Year' : s.semester <= 4 ? '2nd Year' : s.semester <= 6 ? '3rd Year' : '4th Year', 'student', 1
       );
       for (const sk of s.skills) {
         if (skillIds[sk]) await db.prepare("INSERT INTO user_skills (user_id, skill_id, type) VALUES (?, ?, 'can') ON CONFLICT DO NOTHING").run(userId, skillIds[sk]);
@@ -112,8 +126,8 @@ export default async function seed() {
 
     // ── Admin ──
     const adminId = uuid();
-    await db.prepare(`INSERT INTO users (id, university_id, department_id, email, password_hash, name, bio, semester, year, role) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
-      adminId, uniId, deptIds['CSE'], 'admin@iubat.edu', hashPassword('admin123'), 'Campus Admin', 'Platform administrator for IUBAT CAMPUS.', 8, '4th Year', 'admin'
+    await db.prepare(`INSERT INTO users (id, university_id, department_id, email, password_hash, name, bio, semester, year, role, is_demo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+      adminId, uniId, deptIds['CSE'], 'admin@iubat.edu', hashPassword('admin123'), 'Campus Admin', 'Platform administrator for IUBAT CAMPUS.', 8, '4th Year', 'admin', 1
     );
     await db.prepare('INSERT INTO user_stats (user_id) VALUES (?) ON CONFLICT DO NOTHING').run(adminId);
 
@@ -141,9 +155,9 @@ export default async function seed() {
 
     for (const p of posts) {
       const postId = uuid();
-      await db.prepare(`INSERT INTO posts (id, user_id, university_id, type, title, description, category, max_people, current_people, skill_teach, skill_learn, event_date, event_time, location) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+      await db.prepare(`INSERT INTO posts (id, user_id, university_id, type, title, description, category, max_people, current_people, skill_teach, skill_learn, event_date, event_time, location, is_demo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
         postId, userIds[p.user], uniId, p.type, p.title, p.desc, p.category || null,
-        p.max || null, 1, p.teach || null, p.learn || null, p.date || null, p.time || null, p.location || null
+        p.max || null, 1, p.teach || null, p.learn || null, p.date || null, p.time || null, p.location || null, 1
       );
       for (const tag of p.tags) {
         await db.prepare('INSERT INTO post_tags (post_id, tag) VALUES (?, ?) ON CONFLICT DO NOTHING').run(postId, tag);

@@ -37,7 +37,7 @@ export async function GET(request) {
         FROM posts p
         JOIN users u ON p.user_id = u.id
         LEFT JOIN departments d ON u.department_id = d.id
-        WHERE p.status = 'active'
+        WHERE p.status = 'active' AND COALESCE(p.is_demo, 0) = 0
         ORDER BY p.created_at DESC
         LIMIT 50
       `).all();
@@ -96,7 +96,7 @@ export async function GET(request) {
         SELECT u.id, u.name, u.avatar_url, u.bio, u.semester, u.year, d.short_name as dept_short, d.name as dept_name
         FROM users u
         LEFT JOIN departments d ON u.department_id = d.id
-        WHERE u.role = 'student'
+        WHERE u.role = 'student' AND COALESCE(u.is_demo, 0) = 0
       `;
       const params = [];
       if (deptFilter) {
@@ -145,7 +145,7 @@ export async function GET(request) {
       const allUsers = await db.prepare(`
         SELECT u.id, u.name, u.avatar_url, u.bio, u.semester, u.year, d.short_name as dept_short
         FROM users u LEFT JOIN departments d ON u.department_id = d.id
-        WHERE u.id != ? AND u.role = 'student'
+        WHERE u.id != ? AND u.role = 'student' AND COALESCE(u.is_demo, 0) = 0
       `).all(session.id);
 
       const matches = [];
@@ -225,7 +225,7 @@ export async function GET(request) {
       const people = await db.prepare(`
         SELECT u.id, u.name, u.avatar_url, u.bio, u.semester, d.short_name as dept_short
         FROM users u LEFT JOIN departments d ON u.department_id = d.id
-        WHERE (u.name LIKE ? OR u.bio LIKE ?) AND u.role = 'student' LIMIT 8
+        WHERE (u.name LIKE ? OR u.bio LIKE ?) AND u.role = 'student' AND COALESCE(u.is_demo, 0) = 0 LIMIT 8
       `).all(term, term);
       for (const p of people) {
         p.skills_can = (await db.prepare(`SELECT s.name FROM user_skills us JOIN skills s ON us.skill_id = s.id WHERE us.user_id = ? AND us.type = 'can'`).all(p.id)).map(r => r.name);
@@ -233,7 +233,7 @@ export async function GET(request) {
       const posts = await db.prepare(`
         SELECT p.*, u.name as author_name, d.short_name as author_dept
         FROM posts p JOIN users u ON p.user_id = u.id LEFT JOIN departments d ON u.department_id = d.id
-        WHERE (p.title LIKE ? OR p.description LIKE ?) AND p.status = 'active' LIMIT 10
+        WHERE (p.title LIKE ? OR p.description LIKE ?) AND p.status = 'active' AND COALESCE(p.is_demo, 0) = 0 LIMIT 10
       `).all(term, term);
       for (const post of posts) {
         post.tags = (await db.prepare('SELECT tag FROM post_tags WHERE post_id = ?').all(post.id)).map(r => r.tag);

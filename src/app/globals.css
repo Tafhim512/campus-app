@@ -465,6 +465,78 @@ select {
   animation: fadeInUp 0.2s ease-out;
 }
 
+/* ─── AUTH ─── */
+.auth-wrap {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: radial-gradient(circle at 30% 20%, var(--accent-primary-light), transparent 60%), var(--bg-primary);
+}
+.auth-card { width: 100%; max-width: 400px; }
+.auth-hint {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+}
+.form-error {
+  color: var(--error);
+  font-size: 0.875rem;
+  margin-bottom: 16px;
+  padding: 8px 12px;
+  background: rgba(220,38,38,0.08);
+  border-radius: var(--radius-sm);
+}
+
+/* ─── HOME ─── */
+.home-hero { padding: 32px 0 24px; }
+.home-hero .heading-xl { letter-spacing: -0.04em; }
+.home-sub { font-size: 1.05rem; margin-top: 4px; }
+.action-tile {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+.action-tile:hover { transform: translateY(-2px); border-color: var(--border-focus); }
+.action-icon {
+  width: 44px; height: 44px;
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+}
+.intent-banner {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; margin-bottom: 16px;
+  background: var(--accent-primary-light);
+  border-radius: var(--radius-md);
+  font-size: 0.875rem; color: var(--accent-primary); font-weight: 500;
+}
+.surprise-card {
+  text-align: center; padding: 24px;
+  background: var(--accent-primary-light);
+  border: 1px solid var(--accent-primary-glow);
+  cursor: pointer;
+}
+.official-banner {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px; margin-bottom: 16px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+/* ─── MOBILE FAB ─── */
+.mobile-fab {
+  display: flex; align-items: center; justify-content: center;
+  width: 48px; height: 48px; margin-top: -22px;
+  border-radius: 16px; background: var(--accent-primary);
+  color: var(--text-inverse); box-shadow: var(--shadow-glow);
+}
+
 /* ─── SCROLLBAR ─── */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }

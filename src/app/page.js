@@ -7,7 +7,8 @@ import {
   ThumbsUp, MessageSquare, Settings, LogOut, Menu, Lightbulb, HelpCircle,
   Award, Clock, MapPin, Hash, BarChart3, Eye, Share2, AlertTriangle, Check,
   Rocket, Code, Palette, Briefcase, Music, Dumbbell, Globe, BookMarked,
-  ChevronDown, Filter, TrendingUp, Coffee, Flame, Layers
+  ChevronDown, Filter, TrendingUp, Coffee, Flame, Layers, HandHelping,
+  UserPlus, BrainCircuit, Wrench, PartyPopper
 } from 'lucide-react';
 
 // ============ CONTEXT ============
@@ -77,7 +78,7 @@ export default function CampusApp() {
   const handleRegister = async (formData) => {
     const data = await api('/api/auth', { method: 'POST', body: JSON.stringify({ action: 'register', ...formData }) });
     setUser(data.user);
-    showToast('Welcome to CAMPUS! 🚀', 'success');
+    showToast('You\'re in! Set up your profile to get found. 🚀', 'success');
   };
 
   const handleLogout = async () => {
@@ -105,7 +106,7 @@ export default function CampusApp() {
             <div className="page-content">
               {page === 'home' && <HomePage />}
               {page === 'people' && <PeoplePage />}
-              {page === 'do' && <DoPage />}
+              {page === 'do' && <IntentPage />}
               {page === 'discover' && <DiscoverPage />}
               {page === 'profile' && <ProfilePage />}
               {page === 'search' && <SearchPage />}
@@ -137,10 +138,10 @@ export default function CampusApp() {
 // ============ SPLASH ============
 function SplashScreen() {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100dvh', background: '#0a0a0f' }}>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100dvh', background: 'var(--bg-base)' }}>
       <div style={{ textAlign: 'center', animation: 'pulse 1.5s infinite' }}>
-        <div style={{ fontSize: '3rem', fontWeight: 900, background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', letterSpacing: '-0.03em' }}>CAMPUS</div>
-        <div style={{ color: '#64748b', fontSize: '0.875rem', marginTop: 8 }}>Loading your university...</div>
+        <div style={{ fontSize: '2.75rem', fontWeight: 900, background: 'var(--accent-gradient)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', letterSpacing: '-0.03em' }}>CAMPUS</div>
+        <div style={{ color: 'var(--text-tertiary)', fontSize: '0.875rem', marginTop: 8 }}>Loading your university...</div>
       </div>
     </div>
   );
@@ -173,23 +174,19 @@ function AuthPage({ onLogin, onRegister }) {
   };
 
   return (
-    <div style={{ minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #0a0a0f 100%)', padding: 16 }}>
-      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden', pointerEvents: 'none' }}>
-        <div style={{ position: 'absolute', width: 400, height: 400, borderRadius: '50%', background: 'radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%)', top: '10%', left: '-5%' }} />
-        <div style={{ position: 'absolute', width: 300, height: 300, borderRadius: '50%', background: 'radial-gradient(circle, rgba(139,92,246,0.1) 0%, transparent 70%)', bottom: '10%', right: '-5%' }} />
-      </div>
-      <div className="card" style={{ maxWidth: 420, width: '100%', padding: 32, position: 'relative', background: 'rgba(20,20,32,0.9)', backdropFilter: 'blur(20px)', border: '1px solid rgba(99,102,241,0.15)' }}>
-        <div style={{ textAlign: 'center', marginBottom: 32 }}>
-          <div style={{ fontSize: '2rem', fontWeight: 900, background: 'linear-gradient(135deg, #6366f1, #8b5cf6, #a78bfa)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', letterSpacing: '-0.03em', marginBottom: 4 }}>CAMPUS</div>
-          <div style={{ fontSize: '0.8125rem', color: '#94a3b8', letterSpacing: '0.05em', textTransform: 'uppercase' }}>IUBAT</div>
-          <div style={{ color: '#64748b', fontSize: '0.875rem', marginTop: 12 }}>Your university, connected.</div>
+    <div className="auth-wrap">
+      <div className="auth-card card">
+        <div style={{ textAlign: 'center', marginBottom: 28 }}>
+          <div style={{ fontSize: '2.25rem', fontWeight: 900, background: 'var(--accent-gradient)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', letterSpacing: '-0.03em' }}>CAMPUS</div>
+          <div style={{ color: 'var(--text-tertiary)', fontSize: '0.8125rem', letterSpacing: '0.08em', textTransform: 'uppercase', marginTop: 4 }}>IUBAT</div>
+          <div style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', marginTop: 14 }}>Find people. Swap skills. Build things together.</div>
         </div>
         <form onSubmit={handleSubmit}>
           {mode === 'register' && (
             <>
               <div className="form-group">
-                <label>Full Name</label>
-                <input value={name} onChange={e => setName(e.target.value)} placeholder="Enter your name" required />
+                <label>Your name</label>
+                <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Tasnim Rahman" required />
               </div>
               <div className="form-group">
                 <label>Department</label>
@@ -201,23 +198,24 @@ function AuthPage({ onLogin, onRegister }) {
             </>
           )}
           <div className="form-group">
-            <label>Email</label>
+            <label>IUBAT email</label>
             <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@iubat.edu" required />
           </div>
           <div className="form-group">
             <label>Password</label>
-            <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" required />
+            <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 6 characters" required minLength={6} />
           </div>
-          {error && <div style={{ color: '#ef4444', fontSize: '0.875rem', marginBottom: 16, padding: '8px 12px', background: 'rgba(239,68,68,0.1)', borderRadius: 8 }}>{error}</div>}
-          <button className="btn btn-primary btn-full btn-lg" type="submit" disabled={loading} style={{ marginBottom: 16 }}>
+          {error && <div className="form-error">{error}</div>}
+          <button className="btn btn-primary btn-full btn-lg" type="submit" disabled={loading}>
             {loading ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
           </button>
         </form>
-        <div style={{ textAlign: 'center' }}>
+        <div style={{ textAlign: 'center', marginTop: 18 }}>
           <button className="btn btn-ghost" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(''); }}>
-            {mode === 'login' ? "Don't have an account? Sign Up" : 'Already have an account? Sign In'}
+            {mode === 'login' ? "New here? Create an account" : 'Already have an account? Sign in'}
           </button>
         </div>
+        <div className="auth-hint">Demo: arif@iubat.edu / demo123 &nbsp;·&nbsp; admin@iubat.edu / admin123</div>
       </div>
     </div>
   );
@@ -227,14 +225,12 @@ function AuthPage({ onLogin, onRegister }) {
 function DesktopSidebar() {
   const { page, navigate, theme, setTheme, user, handleLogout, unreadCount } = useApp();
   const navItems = [
-    { id: 'home', label: 'Home', icon: Home },
-    { id: 'people', label: 'People', icon: Users },
-    { id: 'do', label: 'Do', icon: Zap },
-    { id: 'university', label: 'University', icon: GraduationCap },
-    { id: 'community', label: 'Community', icon: MessageSquare },
-    { id: 'discover', label: 'Discover', icon: Compass },
+    { id: 'home', label: 'Home', icon: Home, hint: 'Your start' },
+    { id: 'people', label: 'Find People', icon: Users, hint: 'Students & partners' },
+    { id: 'do', label: 'Get Help', icon: HandHelping, hint: 'Ask or offer' },
+    { id: 'discover', label: 'Discover', icon: Compass, hint: 'What\'s happening' },
+    { id: 'university', label: 'IUBAT Info', icon: GraduationCap, hint: 'Courses & faculty' },
   ];
-
   return (
     <aside className="desktop-sidebar">
       <div className="sidebar-logo" onClick={() => navigate('home')}>
@@ -251,7 +247,7 @@ function DesktopSidebar() {
       </nav>
       <div className="sidebar-divider" />
       <button className="sidebar-item" onClick={() => navigate('search')}><Search size={20} /><span>Search</span></button>
-      <button className="sidebar-item create-btn" onClick={() => navigate('create')}><Plus size={20} /><span>Create</span></button>
+      <button className="sidebar-item create-btn" onClick={() => navigate('do')}><Plus size={20} /><span>New Post</span></button>
       <div style={{ flex: 1 }} />
       <button className="sidebar-item" onClick={() => navigate('notifications')} style={{ position: 'relative' }}>
         <Bell size={20} /><span>Notifications</span>
@@ -269,54 +265,23 @@ function DesktopSidebar() {
 
       <style jsx>{`
         .desktop-sidebar {
-          position: fixed;
-          top: 0;
-          left: 0;
-          width: var(--sidebar-width);
-          height: 100dvh;
-          background: var(--bg-secondary);
-          border-right: 1px solid var(--border-primary);
-          display: none;
-          flex-direction: column;
-          padding: 20px 12px;
-          z-index: 100;
-          overflow-y: auto;
+          position: fixed; top: 0; left: 0; width: var(--sidebar-width); height: 100dvh;
+          background: var(--bg-secondary); border-right: 1px solid var(--border-primary);
+          display: none; flex-direction: column; padding: 20px 12px; z-index: 100; overflow-y: auto;
         }
-        @media (min-width: 769px) {
-          .desktop-sidebar { display: flex; }
-        }
-        .sidebar-logo {
-          display: flex;
-          flex-direction: column;
-          padding: 0 12px 20px;
-        }
-        .sidebar-nav {
-          display: flex;
-          flex-direction: column;
-          gap: 2px;
-        }
+        @media (min-width: 769px) { .desktop-sidebar { display: flex; } }
+        .sidebar-logo { display: flex; flex-direction: column; padding: 0 12px 18px; }
+        .sidebar-nav { display: flex; flex-direction: column; gap: 2px; }
         .sidebar-item {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          padding: 10px 12px;
-          border-radius: var(--radius-md);
-          color: var(--text-secondary);
-          font-size: 0.875rem;
-          font-weight: 500;
-          transition: all var(--transition-fast);
-          cursor: pointer;
-          width: 100%;
-          text-align: left;
-          border: none;
-          background: none;
-          position: relative;
+          display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: var(--radius-md);
+          color: var(--text-secondary); font-size: 0.9rem; font-weight: 500; transition: all var(--transition-fast);
+          cursor: pointer; width: 100%; text-align: left; border: none; background: none; position: relative;
         }
         .sidebar-item:hover { background: var(--accent-primary-light); color: var(--text-primary); }
         .sidebar-item.active { background: var(--accent-primary-light); color: var(--accent-primary); font-weight: 600; }
         .sidebar-divider { height: 1px; background: var(--border-primary); margin: 8px 12px; }
-        .create-btn { background: var(--accent-primary-light); color: var(--accent-primary); font-weight: 600; }
-        .create-btn:hover { background: var(--accent-primary-glow); }
+        .create-btn { background: var(--accent-gradient); color: white; font-weight: 600; }
+        .create-btn:hover { opacity: 0.92; color: white; }
       `}</style>
     </aside>
   );
@@ -328,56 +293,37 @@ function MobileBottomNav() {
   const items = [
     { id: 'home', label: 'Home', icon: Home },
     { id: 'people', label: 'People', icon: Users },
-    { id: 'do', label: 'Do', icon: Zap },
+    { id: 'do', label: 'Post', icon: Plus, primary: true },
     { id: 'discover', label: 'Discover', icon: Compass },
     { id: 'profile', label: 'Profile', icon: User },
   ];
-
   return (
     <nav className="mobile-nav">
       {items.map(item => (
-        <button key={item.id} className={`mobile-nav-item ${page === item.id ? 'active' : ''}`} onClick={() => navigate(item.id)}>
-          <item.icon size={22} />
-          <span>{item.label}</span>
+        <button key={item.id} className={`mobile-nav-item ${page === item.id ? 'active' : ''} ${item.primary ? 'is-primary' : ''}`} onClick={() => navigate(item.id)}>
+          {item.primary
+            ? <span className="mobile-fab"><item.icon size={22} /></span>
+            : <><item.icon size={22} /><span>{item.label}</span></>}
         </button>
       ))}
       <style jsx>{`
         .mobile-nav {
-          position: fixed;
-          bottom: 0;
-          left: 0;
-          right: 0;
-          height: var(--bottom-nav-height);
-          background: var(--bg-glass);
-          backdrop-filter: blur(20px);
-          -webkit-backdrop-filter: blur(20px);
-          border-top: 1px solid var(--border-primary);
-          display: flex;
-          align-items: center;
-          justify-content: space-around;
-          z-index: 100;
-          padding-bottom: env(safe-area-inset-bottom, 0);
+          position: fixed; bottom: 0; left: 0; right: 0; height: var(--bottom-nav-height);
+          background: var(--bg-glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+          border-top: 1px solid var(--border-primary); display: flex; align-items: center; justify-content: space-around;
+          z-index: 100; padding-bottom: env(safe-area-inset-bottom, 0);
         }
-        @media (min-width: 769px) {
-          .mobile-nav { display: none; }
-        }
+        @media (min-width: 769px) { .mobile-nav { display: none; } }
         .mobile-nav-item {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 4px;
-          padding: 6px 12px;
-          border-radius: var(--radius-md);
-          color: var(--text-tertiary);
-          font-size: 0.625rem;
-          font-weight: 600;
-          letter-spacing: 0.03em;
-          transition: all var(--transition-fast);
-          border: none;
-          background: none;
-          cursor: pointer;
+          display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 12px;
+          border-radius: var(--radius-md); color: var(--text-tertiary); font-size: 0.625rem; font-weight: 600;
+          letter-spacing: 0.03em; transition: all var(--transition-fast); border: none; background: none; cursor: pointer;
         }
         .mobile-nav-item:hover, .mobile-nav-item.active { color: var(--accent-primary); }
+        .mobile-fab {
+          display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin-top: -22px;
+          border-radius: 16px; background: var(--accent-gradient); color: white; box-shadow: var(--shadow-glow);
+        }
       `}</style>
     </nav>
   );
@@ -425,17 +371,14 @@ function PageHeader({ title, subtitle, back, actions }) {
 }
 
 function MobileTopBar({ title, actions }) {
-  const { navigate, unreadCount, theme, setTheme } = useApp();
+  const { navigate, unreadCount } = useApp();
   return (
     <div className="flex items-center gap-md" style={{ padding: '12px 16px', position: 'sticky', top: 0, background: 'var(--bg-glass)', backdropFilter: 'blur(20px)', zIndex: 50, borderBottom: '1px solid var(--border-secondary)' }}>
-      {title ? (
-        <h1 className="heading-md" style={{ flex: 1 }}>{title}</h1>
-      ) : (
-        <span className="text-gradient" style={{ fontSize: '1.125rem', fontWeight: 900, letterSpacing: '-0.03em', flex: 1, cursor: 'pointer' }} onClick={() => navigate('home')}>CAMPUS</span>
-      )}
+      {title ? <h1 className="heading-md" style={{ flex: 1 }}>{title}</h1>
+        : <span className="text-gradient" style={{ fontSize: '1.125rem', fontWeight: 900, letterSpacing: '-0.03em', flex: 1, cursor: 'pointer' }} onClick={() => navigate('home')}>CAMPUS</span>}
       {actions}
       <button className="btn btn-ghost btn-icon" onClick={() => navigate('search')}><Search size={20} /></button>
-      <button className="btn btn-ghost btn-icon" onClick={() => navigate('create')}><Plus size={20} /></button>
+      <button className="btn btn-ghost btn-icon" onClick={() => navigate('do')}><Plus size={20} /></button>
       <button className="btn btn-ghost btn-icon" onClick={() => navigate('notifications')} style={{ position: 'relative' }}>
         <Bell size={20} />
         {unreadCount > 0 && <span className="badge" style={{ position: 'absolute', top: 2, right: 2 }}>{unreadCount}</span>}
@@ -476,12 +419,8 @@ function PostCard({ post, compact = false }) {
       <div className="flex items-center gap-md" style={{ flexWrap: 'wrap' }}>
         {post.tags?.slice(0, 3).map(t => <span key={t} className="tag" style={{ fontSize: '0.6875rem' }}>{t}</span>)}
         <div style={{ flex: 1 }} />
-        {post.max_people && (
-          <span className="text-xs text-tertiary">{post.current_people}/{post.max_people} people</span>
-        )}
-        {post.interest_count > 0 && (
-          <span className="text-xs text-tertiary flex items-center gap-xs"><Heart size={12} /> {post.interest_count}</span>
-        )}
+        {post.max_people && <span className="text-xs text-tertiary">{post.current_people}/{post.max_people} people</span>}
+        {post.interest_count > 0 && <span className="text-xs text-tertiary flex items-center gap-xs"><Heart size={12} /> {post.interest_count}</span>}
       </div>
     </div>
   );
@@ -542,65 +481,57 @@ function SkeletonCards({ count = 3 }) {
 
 // ============ HOME PAGE ============
 function HomePage() {
-  const { navigate } = useApp();
+  const { navigate, user } = useApp();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [placeholderIdx, setPlaceholderIdx] = useState(0);
-  const placeholders = [
-    "I need someone who knows Python...",
-    "I want to find a project...",
-    "Who can teach me Figma?",
-    "What's happening today?",
-    "I need a study partner...",
-  ];
 
   useEffect(() => {
     api('/api/data?action=feed').then(d => { setPosts(d.posts || []); setLoading(false); }).catch(() => setLoading(false));
-    const interval = setInterval(() => setPlaceholderIdx(i => (i + 1) % 5), 3000);
-    return () => clearInterval(interval);
   }, []);
 
-  const entryPoints = [
-    { id: 'people', icon: '👥', label: 'People', desc: 'Find students', color: '#6366f1' },
-    { id: 'do', icon: '⚡', label: 'Do Something', desc: 'Get started', color: '#8b5cf6' },
-    { id: 'university', icon: '🎓', label: 'University', desc: 'Courses & Faculty', color: '#ec4899' },
-    { id: 'community', icon: '💬', label: 'Community', desc: 'Join conversations', color: '#10b981' },
+  const actions = [
+    { id: 'people', icon: Users, label: 'Find a person', desc: 'Classmates, partners, friends', color: '#6366f1' },
+    { id: 'do', intent: 'need_help', icon: HandHelping, label: 'Ask for help', desc: 'Stuck? Someone can help', color: '#f59e0b' },
+    { id: 'do', intent: 'offer_help', icon: Wrench, label: 'Offer help', desc: 'Share what you know', color: '#10b981' },
+    { id: 'do', intent: 'project', icon: Rocket, label: 'Find teammates', desc: 'Build something together', color: '#8b5cf6' },
+    { id: 'do', intent: 'skill_swap', icon: RefreshCw, label: 'Swap skills', desc: 'Teach & learn', color: '#ec4899' },
+    { id: 'discover', icon: Compass, label: 'Discover', desc: 'See what\'s happening', color: '#06b6d4' },
+    { id: 'university', icon: GraduationCap, label: 'IUBAT info', desc: 'Courses, faculty, clubs', color: '#3b82f6' },
+    { id: 'messages', icon: MessageCircle, label: 'Messages', desc: 'Talk with students', color: '#14b8a6' },
   ];
 
   return (
     <>
       <MobileTopBar />
       <div className="page-body">
-        {/* Hero */}
-        <div style={{ textAlign: 'center', padding: '32px 0 28px', animation: 'fadeInUp 0.5s ease-out' }}>
-          <h1 className="heading-xl" style={{ marginBottom: 16 }}>
-            YOUR CAMPUS,{' '}
-            <span className="text-gradient">CONNECTED.</span>
-          </h1>
-          <div style={{ maxWidth: 480, margin: '0 auto', position: 'relative' }} onClick={() => navigate('search')}>
-            <input readOnly value="" placeholder={placeholders[placeholderIdx]} style={{ cursor: 'pointer', padding: '16px 20px 16px 48px', fontSize: '1rem', borderRadius: 'var(--radius-xl)', border: '1px solid var(--border-primary)', background: 'var(--bg-card)', width: '100%', transition: 'all 0.3s ease', boxShadow: 'var(--shadow-lg)' }} />
-            <Search size={20} style={{ position: 'absolute', left: 16, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-tertiary)' }} />
-          </div>
+        <div className="home-hero">
+          <h1 className="heading-xl">Hey {user?.name?.split(' ')[0] || 'there'} 👋</h1>
+          <p className="text-secondary home-sub">What do you want to do today?</p>
         </div>
 
-        {/* Entry Points */}
-        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginBottom: 32 }}>
-          {entryPoints.map((ep, i) => (
-            <div key={ep.id} className="card card-interactive animate-in" style={{ textAlign: 'center', padding: '20px 12px', animationDelay: `${i * 50}ms` }} onClick={() => navigate(ep.id)}>
-              <div style={{ fontSize: '1.5rem', marginBottom: 8 }}>{ep.icon}</div>
-              <div style={{ fontWeight: 700, fontSize: '0.875rem', marginBottom: 2 }}>{ep.label}</div>
-              <div className="text-xs text-tertiary">{ep.desc}</div>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 12, marginBottom: 36 }}>
+          {actions.map((a, i) => (
+            <div key={i} className="card card-interactive action-tile animate-in" style={{ animationDelay: `${i * 40}ms` }}
+              onClick={() => a.intent ? navigate('do', { type: a.intent }) : navigate(a.id)}>
+              <div className="action-icon" style={{ background: a.color + '22', color: a.color }}><a.icon size={22} /></div>
+              <div style={{ fontWeight: 700, fontSize: '0.9375rem', marginTop: 10 }}>{a.label}</div>
+              <div className="text-xs text-tertiary" style={{ marginTop: 2 }}>{a.desc}</div>
             </div>
           ))}
         </div>
 
-        {/* Feed */}
         <div className="section-header">
-          <span className="section-title">🔥 Happening Now</span>
+          <span className="section-title">🟢 Live on campus</span>
         </div>
         <div className="grid" style={{ gridTemplateColumns: '1fr', gap: 12 }}>
-          {loading ? <SkeletonCards count={5} /> : posts.length === 0 ? (
-            <EmptyState icon="📭" title="Nothing here yet" description="Be the first to post something!" action="Create Post" onAction={() => navigate('create')} />
+          {loading ? <SkeletonCards count={3} /> : posts.length === 0 ? (
+            <EmptyState
+              icon="🌱"
+              title="Nothing here yet"
+              description="Be the first student to post a request, a project, or an offer. Your post shows up right here for everyone."
+              action="Post something"
+              onAction={() => navigate('do')}
+            />
           ) : posts.map(p => <PostCard key={p.id} post={p} />)}
         </div>
       </div>
@@ -639,14 +570,14 @@ function SearchPage() {
         <div className="flex items-center gap-md">
           <button className="btn btn-ghost btn-icon" onClick={() => navigate('home')}><ArrowLeft size={20} /></button>
           <div style={{ flex: 1, position: 'relative' }}>
-            <input ref={inputRef} value={query} onChange={e => setQuery(e.target.value)} placeholder="Search people, projects, courses..." style={{ paddingLeft: 40 }} />
+            <input ref={inputRef} value={query} onChange={e => setQuery(e.target.value)} placeholder="Search people, skills, courses..." style={{ paddingLeft: 40 }} />
             <Search size={18} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-tertiary)' }} />
           </div>
         </div>
       </div>
       <div className="page-body" style={{ paddingTop: 16 }}>
         {!results && !loading && (
-          <EmptyState icon="🔍" title="Search everything" description="Find people, projects, courses, events, and more across IUBAT" />
+          <EmptyState icon="🔍" title="Search everything" description="Find students by name or skill, look up courses, or search posts across IUBAT." />
         )}
         {loading && <SkeletonCards count={3} />}
         {results && (
@@ -661,7 +592,7 @@ function SearchPage() {
             )}
             {results.posts?.length > 0 && (
               <>
-                <div className="section-header"><span className="section-title">Posts & Activities</span></div>
+                <div className="section-header"><span className="section-title">Posts</span></div>
                 <div className="grid" style={{ gridTemplateColumns: '1fr', gap: 8, marginBottom: 24 }}>
                   {results.posts.map(p => <PostCard key={p.id} post={p} compact />)}
                 </div>
@@ -675,10 +606,7 @@ function SearchPage() {
                     <div key={c.id} className="card card-interactive" onClick={() => navigate('university')}>
                       <div className="flex items-center gap-md">
                         <BookOpen size={20} style={{ color: 'var(--accent-primary)' }} />
-                        <div>
-                          <div style={{ fontWeight: 600 }}>{c.code}</div>
-                          <div className="text-sm text-secondary">{c.name}</div>
-                        </div>
+                        <div><div style={{ fontWeight: 600 }}>{c.code}</div><div className="text-sm text-secondary">{c.name}</div></div>
                       </div>
                     </div>
                   ))}
@@ -706,7 +634,7 @@ function PeoplePage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api('/api/data?action=departments').then(d => setDepartments(d.departments || []));
+    api('/api/data?action=departments').then(d => setDepartments(d.departments || [])).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -721,20 +649,18 @@ function PeoplePage() {
 
   const handleConnect = async (person) => {
     try {
-      await api('/api/data', { method: 'POST', body: JSON.stringify({ action: 'connect', to_user_id: person.id, context: 'Discovered on People page' }) });
+      await api('/api/data', { method: 'POST', body: JSON.stringify({ action: 'connect', to_user_id: person.id, context: 'Connected on CAMPUS' }) });
       showToast(`Connected with ${person.name}! 🤝`, 'success');
-    } catch (err) {
-      showToast(err.message, 'error');
-    }
+    } catch (err) { showToast(err.message, 'error'); }
   };
 
   return (
     <>
-      <MobileTopBar title="People" />
+      <MobileTopBar title="Find People" />
       <div className="page-body">
         <div className="tabs" style={{ marginBottom: 16 }}>
-          <button className={`tab ${tab === 'all' ? 'tab-active' : ''}`} onClick={() => setTab('all')}>Everyone</button>
-          <button className={`tab ${tab === 'matches' ? 'tab-active' : ''}`} onClick={() => setTab('matches')}>✨ People You Should Meet</button>
+          <button className={`tab ${tab === 'all' ? 'tab-active' : ''}`} onClick={() => setTab('all')}>All Students</button>
+          <button className={`tab ${tab === 'matches' ? 'tab-active' : ''}`} onClick={() => setTab('matches')}>✨ For You</button>
         </div>
         {tab === 'all' && (
           <div style={{ marginBottom: 16, overflowX: 'auto', whiteSpace: 'nowrap', display: 'flex', gap: 8 }}>
@@ -747,10 +673,10 @@ function PeoplePage() {
         <div className="grid" style={{ gridTemplateColumns: '1fr', gap: 12 }}>
           {loading ? <SkeletonCards count={4} /> : (
             tab === 'matches' ? (
-              matches.length === 0 ? <EmptyState icon="✨" title="No matches yet" description="Complete your profile with skills and interests to find your matches!" action="Edit Profile" onAction={() => navigate('settings')} /> :
+              matches.length === 0 ? <EmptyState icon="✨" title="No matches yet" description="Add your skills and interests in your profile, then we'll find students who fit you." action="Edit Profile" onAction={() => navigate('settings')} /> :
               matches.map(m => <PersonCard key={m.id} person={m} showMatch onConnect={handleConnect} />)
             ) : (
-              people.length === 0 ? <EmptyState icon="👥" title="No people found" description="Try a different department filter" /> :
+              people.length === 0 ? <EmptyState icon="👥" title="No students found" description={deptFilter ? `No one in ${deptFilter} has joined yet.` : "Be the first to complete your profile!"} /> :
               people.filter(p => p.id !== user?.id).map(p => <PersonCard key={p.id} person={p} onConnect={handleConnect} />)
             )
           )}
@@ -760,44 +686,50 @@ function PeoplePage() {
   );
 }
 
-// ============ DO PAGE ============
-function DoPage() {
-  const { navigate } = useApp();
+// ============ INTENT PAGE (was DoPage) ============
+function IntentPage() {
+  const { navigate, pageData } = useApp();
   const [input, setInput] = useState('');
 
-  const suggestions = [
-    { icon: '🆘', text: 'I need help with something', type: 'need_help' },
-    { icon: '💚', text: 'I want to help someone', type: 'offer_help' },
-    { icon: '🔄', text: 'I want to swap skills', type: 'skill_swap' },
-    { icon: '🚀', text: 'I want to start a project', type: 'project' },
-    { icon: '📅', text: 'I want to organize an event', type: 'event' },
-    { icon: '💬', text: 'I want to discuss something', type: 'discussion' },
-    { icon: '💡', text: 'I have an idea', type: 'idea' },
-    { icon: '🎯', text: 'I want to find opportunities', type: 'opportunity' },
+  const intents = [
+    { type: 'need_help', icon: HandHelping, label: 'I need help', sub: 'Ask a question or get unstuck', color: '#f59e0b' },
+    { type: 'offer_help', icon: Wrench, label: 'I can help', sub: 'Offer your time or knowledge', color: '#10b981' },
+    { type: 'skill_swap', icon: RefreshCw, label: 'Swap skills', sub: 'Teach one, learn another', color: '#ec4899' },
+    { type: 'project', icon: Rocket, label: 'Start a project', sub: 'Find teammates', color: '#8b5cf6' },
+    { type: 'event', icon: Calendar, label: 'Run an event', sub: 'Meet up on campus', color: '#06b6d4' },
+    { type: 'discussion', icon: MessageSquare, label: 'Start a discussion', sub: 'Share an idea', color: '#3b82f6' },
   ];
+
+  const prefill = pageData?.type || '';
 
   return (
     <>
-      <MobileTopBar title="Do" />
+      <MobileTopBar title="Get Help" />
       <div className="page-body">
-        <div style={{ textAlign: 'center', padding: '32px 0 24px' }}>
-          <h2 className="heading-lg" style={{ marginBottom: 8 }}>What are you trying to <span className="text-gradient">do?</span></h2>
-          <p className="text-secondary">Tell us and we'll help you get started</p>
+        <div style={{ textAlign: 'center', padding: '24px 0 20px' }}>
+          <h2 className="heading-lg" style={{ marginBottom: 8 }}>What do you want to <span className="text-gradient">do?</span></h2>
+          <p className="text-secondary">Pick one. It takes 20 seconds.</p>
         </div>
-        <div style={{ maxWidth: 500, margin: '0 auto 32px' }}>
-          <textarea value={input} onChange={e => setInput(e.target.value)} placeholder="I need someone for my CSE project..." style={{ minHeight: 80, borderRadius: 'var(--radius-xl)', padding: 20, fontSize: '1rem' }} />
-          {input && <button className="btn btn-primary btn-full" style={{ marginTop: 12 }} onClick={() => navigate('create', { prefill: input })}>Let's Go →</button>}
+        {prefill && (
+          <div className="intent-banner">
+            <Sparkles size={16} /> Great choice — tell us a bit more below.
+          </div>
+        )}
+        <div style={{ maxWidth: 520, margin: '0 auto 24px' }}>
+          <textarea value={input} onChange={e => setInput(e.target.value)} placeholder="In one line, what's on your mind? e.g. Need someone for my CSE project..." style={{ minHeight: 72, borderRadius: 'var(--radius-xl)', padding: 18, fontSize: '1rem' }} />
+          {input && <button className="btn btn-primary btn-full" style={{ marginTop: 12 }} onClick={() => navigate('create', { type: prefill || 'need_help', prefill: input })}>Continue →</button>}
         </div>
-        <div className="section-header"><span className="section-title">Quick Actions</span></div>
-        <div className="grid" style={{ gridTemplateColumns: '1fr', gap: 8 }}>
-          {suggestions.map((s, i) => (
-            <div key={i} className="card card-interactive animate-in" style={{ animationDelay: `${i * 40}ms` }} onClick={() => navigate('create', { type: s.type })}>
+        <div className="section-header"><span className="section-title">Or pick a type</span></div>
+        <div className="grid" style={{ gridTemplateColumns: '1fr', gap: 10 }}>
+          {intents.map((s, i) => (
+            <div key={i} className="card card-interactive animate-in" style={{ animationDelay: `${i * 30}ms` }} onClick={() => navigate('create', { type: s.type })}>
               <div className="flex items-center gap-md">
-                <span style={{ fontSize: '1.5rem' }}>{s.icon}</span>
-                <span style={{ fontWeight: 500, fontSize: '0.9375rem' }}>{s.text}</span>
+                <div className="action-icon" style={{ background: s.color + '22', color: s.color }}><s.icon size={20} /></div>
+                <div style={{ fontWeight: 600, fontSize: '0.95rem' }}>{s.label}</div>
                 <div style={{ flex: 1 }} />
                 <ChevronRight size={18} style={{ color: 'var(--text-tertiary)' }} />
               </div>
+              <div className="text-sm text-tertiary" style={{ marginLeft: 52, marginTop: 2 }}>{s.sub}</div>
             </div>
           ))}
         </div>
@@ -823,22 +755,23 @@ function CreatePage() {
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const types = [
-    { id: 'need_help', icon: '🆘', label: 'Need Someone' },
-    { id: 'offer_help', icon: '💚', label: 'Offer Help' },
-    { id: 'skill_swap', icon: '🔄', label: 'Skill Swap' },
-    { id: 'project', icon: '🚀', label: 'Project' },
-    { id: 'event', icon: '📅', label: 'Event' },
-    { id: 'discussion', icon: '💬', label: 'Discussion' },
-    { id: 'poll', icon: '📊', label: 'Poll' },
-    { id: 'idea', icon: '💡', label: 'Idea' },
-  ];
+  const headingByType = {
+    need_help: 'Ask for help', offer_help: 'Offer help', skill_swap: 'Skill swap',
+    project: 'Start a project', event: 'Create an event', discussion: 'Start a discussion',
+    poll: 'Create a poll', idea: 'Share an idea', opportunity: 'Post an opportunity'
+  };
+  const placeholderByType = {
+    need_help: 'What do you need help with?', offer_help: 'What can you help with?',
+    skill_swap: 'What do you want to teach / learn?', project: 'What are you building?',
+    event: 'What\'s the event about?', discussion: 'What do you want to discuss?',
+    poll: 'What do you want to ask?', idea: 'What\'s your idea?', opportunity: 'What\'s the opportunity?'
+  };
 
   const handleSubmit = async () => {
-    if (!type || !title) { showToast('Please fill in required fields', 'error'); return; }
+    if (!type || !title) { showToast('Add a short title to continue', 'error'); return; }
     setLoading(true);
     try {
-      await api('/api/data', { method: 'POST', body: JSON.stringify({
+      const d = await api('/api/data', { method: 'POST', body: JSON.stringify({
         action: 'create_post', type, title, description, category, tags: tags.split(',').map(t => t.trim()).filter(Boolean),
         max_people: maxPeople ? parseInt(maxPeople) : null, skill_teach: skillTeach, skill_learn: skillLearn,
         event_date: eventDate, event_time: eventTime, location, is_anonymous: isAnonymous
@@ -852,13 +785,13 @@ function CreatePage() {
   if (!type) {
     return (
       <>
-        <PageHeader title="Create" subtitle="What are you creating?" back="home" />
+        <PageHeader title="New Post" subtitle="What are you posting?" back="do" />
         <div className="page-body">
           <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 8 }}>
-            {types.map((t, i) => (
-              <div key={t.id} className="card card-interactive animate-in" style={{ textAlign: 'center', padding: 20, animationDelay: `${i * 40}ms` }} onClick={() => setType(t.id)}>
-                <div style={{ fontSize: '2rem', marginBottom: 8 }}>{t.icon}</div>
-                <div style={{ fontWeight: 600, fontSize: '0.875rem' }}>{t.label}</div>
+            {Object.entries(headingByType).map(([t, label], i) => (
+              <div key={t} className="card card-interactive animate-in" style={{ textAlign: 'center', padding: 18, animationDelay: `${i * 30}ms` }} onClick={() => setType(t)}>
+                <div style={{ fontSize: '1.75rem', marginBottom: 6 }}>{ { need_help: '🆘', offer_help: '💚', skill_swap: '🔄', project: '🚀', event: '📅', discussion: '💬', poll: '📊', idea: '💡', opportunity: '🎯' }[t] }</div>
+                <div style={{ fontWeight: 600, fontSize: '0.875rem' }}>{label}</div>
               </div>
             ))}
           </div>
@@ -869,26 +802,20 @@ function CreatePage() {
 
   return (
     <>
-      <PageHeader title={types.find(t => t.id === type)?.label || 'Create'} back="home" actions={<button className="btn btn-ghost" onClick={() => setType('')}>Change</button>} />
+      <PageHeader title={headingByType[type] || 'Create'} back="do" actions={<button className="btn btn-ghost" onClick={() => setType('')}>Change</button>} />
       <div className="page-body" style={{ maxWidth: 600, margin: '0 auto' }}>
         <div className="form-group">
           <label>Title *</label>
-          <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Give it a clear title" />
+          <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Give it a clear, short title" />
         </div>
         <div className="form-group">
-          <label>Description</label>
-          <textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Tell people what this is about..." />
+          <label>Details</label>
+          <textarea value={description} onChange={e => setDescription(e.target.value)} placeholder={placeholderByType[type] || 'Tell people more...'} />
         </div>
         {type === 'skill_swap' && (
           <div className="grid grid-2">
-            <div className="form-group">
-              <label>I Can Teach</label>
-              <input value={skillTeach} onChange={e => setSkillTeach(e.target.value)} placeholder="e.g. Python" />
-            </div>
-            <div className="form-group">
-              <label>I Want to Learn</label>
-              <input value={skillLearn} onChange={e => setSkillLearn(e.target.value)} placeholder="e.g. Figma" />
-            </div>
+            <div className="form-group"><label>I can teach</label><input value={skillTeach} onChange={e => setSkillTeach(e.target.value)} placeholder="e.g. Figma" /></div>
+            <div className="form-group"><label>I want to learn</label><input value={skillLearn} onChange={e => setSkillLearn(e.target.value)} placeholder="e.g. Python" /></div>
           </div>
         )}
         {type === 'event' && (
@@ -901,25 +828,20 @@ function CreatePage() {
           </>
         )}
         {['need_help', 'project', 'event'].includes(type) && (
-          <div className="form-group"><label>Max People</label><input type="number" value={maxPeople} onChange={e => setMaxPeople(e.target.value)} placeholder="How many?" /></div>
+          <div className="form-group"><label>Max people</label><input type="number" value={maxPeople} onChange={e => setMaxPeople(e.target.value)} placeholder="How many?" /></div>
         )}
         <div className="form-group">
           <label>Tags</label>
           <input value={tags} onChange={e => setTags(e.target.value)} placeholder="Comma separated: Python, AI, Design" />
-          <span className="form-hint">Help others find your post</span>
+          <span className="form-hint">Helps the right students find it</span>
         </div>
         <div className="form-group">
           <label>Category</label>
           <select value={category} onChange={e => setCategory(e.target.value)}>
             <option value="">Select category</option>
-            <option value="Tech">Tech</option>
-            <option value="Academic">Academic</option>
-            <option value="Creative">Creative</option>
-            <option value="Career">Career</option>
-            <option value="Sports">Sports</option>
-            <option value="Campus">Campus</option>
-            <option value="Ideas">Ideas</option>
-            <option value="Skills">Skills</option>
+            <option value="Tech">Tech</option><option value="Academic">Academic</option><option value="Creative">Creative</option>
+            <option value="Career">Career</option><option value="Sports">Sports</option><option value="Campus">Campus</option>
+            <option value="Ideas">Ideas</option><option value="Skills">Skills</option>
           </select>
         </div>
         {['discussion', 'idea', 'poll'].includes(type) && (
@@ -1014,7 +936,7 @@ function PostDetailPage() {
           {post.max_people && (
             <div style={{ marginBottom: 16 }}>
               <div className="flex justify-between text-sm" style={{ marginBottom: 6 }}><span>{post.current_people}/{post.max_people} people</span></div>
-              <div className="progress-bar"><div className="progress-bar-fill" style={{ width: `${(post.current_people / post.max_people) * 100}%`, '--percent': (post.current_people / post.max_people) * 100 }} /></div>
+              <div className="progress-bar"><div className="progress-bar-fill" style={{ width: `${(post.current_people / post.max_people) * 100}%` }} /></div>
             </div>
           )}
           <div className="flex gap-sm" style={{ flexWrap: 'wrap', marginBottom: 16 }}>
@@ -1027,7 +949,6 @@ function PostDetailPage() {
           </div>
         </div>
 
-        {/* Comments */}
         <div className="section-header"><span className="section-title">💬 Comments ({post.comments?.length || 0})</span></div>
         <div style={{ marginBottom: 16 }} className="flex gap-sm">
           <input value={comment} onChange={e => setComment(e.target.value)} placeholder="Add a comment..." style={{ flex: 1 }} onKeyDown={e => e.key === 'Enter' && handleComment()} />
@@ -1085,7 +1006,7 @@ function UserProfilePage() {
         </div>
         {profile.skills_can?.length > 0 && (
           <div className="card" style={{ marginBottom: 12 }}>
-            <div className="section-title" style={{ marginBottom: 10 }}>CAN DO</div>
+            <div className="section-title" style={{ marginBottom: 10 }}>CAN HELP WITH</div>
             <div className="flex gap-sm flex-wrap">{profile.skills_can.map(s => <span key={s} className="tag tag-success">{s}</span>)}</div>
           </div>
         )}
@@ -1093,12 +1014,6 @@ function UserProfilePage() {
           <div className="card" style={{ marginBottom: 12 }}>
             <div className="section-title" style={{ marginBottom: 10 }}>WANTS TO LEARN</div>
             <div className="flex gap-sm flex-wrap">{profile.skills_want.map(s => <span key={s} className="tag">{s}</span>)}</div>
-          </div>
-        )}
-        {profile.interests?.length > 0 && (
-          <div className="card" style={{ marginBottom: 12 }}>
-            <div className="section-title" style={{ marginBottom: 10 }}>INTERESTED IN</div>
-            <div className="flex gap-sm flex-wrap">{profile.interests.map(i => <span key={i} className="tag tag-warning">{i}</span>)}</div>
           </div>
         )}
         {profile.posts?.length > 0 && (
@@ -1143,7 +1058,7 @@ function DiscoverPage() {
       ...matches.slice(0, 3).map(m => ({ type: 'person', data: m })),
       ...posts.slice(0, 10).map(p => ({ type: 'post', data: p })),
     ];
-    if (allItems.length === 0) { showToast('Nothing to discover yet!', 'info'); return; }
+    if (allItems.length === 0) { showToast('Nothing to discover yet — post something!', 'info'); return; }
     const random = allItems[Math.floor(Math.random() * allItems.length)];
     setSurprise(random);
     setTimeout(() => setSurprise(null), 5000);
@@ -1153,23 +1068,21 @@ function DiscoverPage() {
     <>
       <MobileTopBar title="Discover" />
       <div className="page-body">
-        {/* Surprise Me */}
-        <div className="card" style={{ textAlign: 'center', padding: 24, marginBottom: 24, background: 'var(--accent-primary-light)', border: '1px solid var(--accent-primary-glow)', cursor: 'pointer' }} onClick={handleSurprise}>
-          <div style={{ fontSize: '2rem', marginBottom: 8 }}>✨</div>
+        <div className="card surprise-card" onClick={handleSurprise}>
+          <div style={{ fontSize: '1.75rem', marginBottom: 6 }}>✨</div>
           <h3 className="heading-md" style={{ color: 'var(--accent-primary)' }}>SURPRISE ME</h3>
-          <p className="text-sm text-secondary" style={{ marginTop: 4 }}>Discover something interesting</p>
+          <p className="text-sm text-secondary" style={{ marginTop: 4 }}>Find a student or post you'll like</p>
         </div>
         {surprise && (
-          <div className="card animate-up" style={{ marginBottom: 16, border: '1px solid var(--accent-primary)', boxShadow: 'var(--shadow-glow)' }}>
+          <div className="card animate-up" style={{ marginTop: 12, border: '1px solid var(--accent-primary)', boxShadow: 'var(--shadow-glow)' }}>
             <div className="text-xs text-gradient" style={{ fontWeight: 700, marginBottom: 8 }}>✨ WE FOUND SOMETHING</div>
             {surprise.type === 'person' ? <PersonCard person={surprise.data} showMatch /> : <PostCard post={surprise.data} />}
           </div>
         )}
 
-        {/* Matches */}
         {matches.length > 0 && (
           <>
-            <div className="section-header"><span className="section-title">✨ People You Should Meet</span><button className="btn btn-ghost btn-sm" onClick={() => navigate('people')}>See All</button></div>
+            <div className="section-header" style={{ marginTop: 24 }}><span className="section-title">✨ Students for you</span><button className="btn btn-ghost btn-sm" onClick={() => navigate('people')}>See All</button></div>
             <div style={{ overflowX: 'auto', display: 'flex', gap: 12, paddingBottom: 8, marginBottom: 24 }}>
               {matches.slice(0, 5).map(m => (
                 <div key={m.id} style={{ minWidth: 260, flex: 'none' }}><PersonCard person={m} showMatch /></div>
@@ -1178,12 +1091,11 @@ function DiscoverPage() {
           </>
         )}
 
-        {/* Mixed Feed */}
-        <div className="section-header"><span className="section-title">🌍 Explore IUBAT</span></div>
+        <div className="section-header"><span className="section-title">🌍 What's happening</span></div>
         {loading ? <SkeletonCards count={4} /> : (
           <div className="grid" style={{ gridTemplateColumns: '1fr', gap: 12 }}>
             {posts.length === 0 ? (
-              <EmptyState icon="🔭" title="Nothing to explore yet" description="Start by creating posts and adding your skills!" action="Get Started" onAction={() => navigate('create')} />
+              <EmptyState icon="🔭" title="Quiet for now" description="No student posts yet. Start one and it'll show up here for everyone." action="Post something" onAction={() => navigate('do')} />
             ) : posts.map(p => <PostCard key={p.id} post={p} />)}
           </div>
         )}
@@ -1215,8 +1127,11 @@ function UniversityPage() {
 
   return (
     <>
-      <MobileTopBar title="University" />
+      <MobileTopBar title="IUBAT Info" />
       <div className="page-body">
+        <div className="official-banner">
+          <Shield size={16} /> Official IUBAT information
+        </div>
         <div className="tabs" style={{ marginBottom: 16 }}>
           {['courses', 'faculty', 'clubs'].map(t => (
             <button key={t} className={`tab ${tab === t ? 'tab-active' : ''}`} onClick={() => setTab(t)}>
@@ -1234,10 +1149,7 @@ function UniversityPage() {
                       <div style={{ width: 44, height: 44, borderRadius: 'var(--radius-md)', background: 'var(--accent-primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         <BookOpen size={20} style={{ color: 'var(--accent-primary)' }} />
                       </div>
-                      <div>
-                        <div style={{ fontWeight: 700 }}>{c.code}</div>
-                        <div className="text-sm text-secondary">{c.name}</div>
-                      </div>
+                      <div><div style={{ fontWeight: 700 }}>{c.code}</div><div className="text-sm text-secondary">{c.name}</div></div>
                       <div style={{ flex: 1 }} />
                       <span className="tag">{c.dept_short}</span>
                     </div>
@@ -1271,9 +1183,7 @@ function UniversityPage() {
                 {clubs.map(c => (
                   <div key={c.id} className="card">
                     <div className="flex items-center gap-md">
-                      <div style={{ width: 48, height: 48, borderRadius: 'var(--radius-md)', background: 'var(--accent-gradient)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 700, fontSize: '1.25rem' }}>
-                        {c.name[0]}
-                      </div>
+                      <div style={{ width: 48, height: 48, borderRadius: 'var(--radius-md)', background: 'var(--accent-gradient)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 700, fontSize: '1.25rem' }}>{c.name[0]}</div>
                       <div style={{ flex: 1 }}>
                         <div style={{ fontWeight: 600 }}>{c.name}</div>
                         <div className="text-sm text-secondary">{c.description}</div>
@@ -1289,6 +1199,7 @@ function UniversityPage() {
             )}
           </>
         )}
+        <p className="text-xs text-tertiary" style={{ marginTop: 20, textAlign: 'center' }}>These are official university details. Student posts live on Home & Discover.</p>
       </div>
     </>
   );
@@ -1333,9 +1244,7 @@ function CommunityPage() {
 // ============ PROFILE PAGE ============
 function ProfilePage() {
   const { user, navigate, handleLogout, theme, setTheme } = useApp();
-
   if (!user) return null;
-
   return (
     <>
       <MobileTopBar title="Profile" />
@@ -1346,13 +1255,11 @@ function ProfilePage() {
           <div className="text-secondary">{user.dept_short} • {user.year || `Semester ${user.semester}`}</div>
           <div className="text-xs text-tertiary" style={{ marginTop: 4 }}>{user.uni_short}</div>
           {user.bio && <p className="text-sm text-secondary" style={{ marginTop: 8 }}>{user.bio}</p>}
-          <button className="btn btn-secondary" style={{ marginTop: 16 }} onClick={() => navigate('settings')}>
-            <Settings size={16} /> Edit Profile
-          </button>
+          <button className="btn btn-secondary" style={{ marginTop: 16 }} onClick={() => navigate('settings')}><Settings size={16} /> Edit Profile</button>
         </div>
         {user.skills_can?.length > 0 && (
           <div className="card" style={{ marginBottom: 12 }}>
-            <div className="section-title" style={{ marginBottom: 10 }}>CAN DO</div>
+            <div className="section-title" style={{ marginBottom: 10 }}>CAN HELP WITH</div>
             <div className="flex gap-sm flex-wrap">{user.skills_can.map(s => <span key={s} className="tag tag-success">{s}</span>)}</div>
           </div>
         )}
@@ -1379,20 +1286,14 @@ function ProfilePage() {
           </div>
         )}
         <div className="card" style={{ marginBottom: 12 }}>
-          <button className="sidebar-item" onClick={() => navigate('messages')} style={{ width: '100%', padding: '12px 0', display: 'flex', alignItems: 'center', gap: 12, color: 'var(--text-primary)' }}>
-            <MessageCircle size={20} style={{ color: 'var(--text-secondary)' }} /> Messages
-          </button>
-          <button className="sidebar-item" onClick={() => navigate('notifications')} style={{ width: '100%', padding: '12px 0', display: 'flex', alignItems: 'center', gap: 12, color: 'var(--text-primary)' }}>
-            <Bell size={20} style={{ color: 'var(--text-secondary)' }} /> Notifications
-          </button>
+          <button className="sidebar-item" onClick={() => navigate('messages')} style={{ width: '100%', padding: '12px 0', display: 'flex', alignItems: 'center', gap: 12, color: 'var(--text-primary)' }}><MessageCircle size={20} style={{ color: 'var(--text-secondary)' }} /> Messages</button>
+          <button className="sidebar-item" onClick={() => navigate('notifications')} style={{ width: '100%', padding: '12px 0', display: 'flex', alignItems: 'center', gap: 12, color: 'var(--text-primary)' }}><Bell size={20} style={{ color: 'var(--text-secondary)' }} /> Notifications</button>
           <button className="sidebar-item" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} style={{ width: '100%', padding: '12px 0', display: 'flex', alignItems: 'center', gap: 12, color: 'var(--text-primary)' }}>
             {theme === 'dark' ? <Sun size={20} style={{ color: 'var(--text-secondary)' }} /> : <Moon size={20} style={{ color: 'var(--text-secondary)' }} />}
             {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
           </button>
         </div>
-        <button className="btn btn-secondary btn-full" onClick={handleLogout} style={{ color: 'var(--error)' }}>
-          <LogOut size={16} /> Sign Out
-        </button>
+        <button className="btn btn-secondary btn-full" onClick={handleLogout} style={{ color: 'var(--error)' }}><LogOut size={16} /> Sign Out</button>
       </div>
     </>
   );
@@ -1429,16 +1330,17 @@ function SettingsPage() {
     <>
       <PageHeader title="Edit Profile" back="profile" />
       <div className="page-body" style={{ maxWidth: 600, margin: '0 auto' }}>
+        <p className="text-sm text-secondary" style={{ marginBottom: 16 }}>Add your skills and interests — that's how we match you with the right people.</p>
         <div className="form-group"><label>Name</label><input value={name} onChange={e => setName(e.target.value)} /></div>
-        <div className="form-group"><label>Bio</label><textarea value={bio} onChange={e => setBio(e.target.value)} placeholder="Tell people about yourself..." /></div>
+        <div className="form-group"><label>Bio</label><textarea value={bio} onChange={e => setBio(e.target.value)} placeholder="One line about you" /></div>
         <div className="form-group"><label>Semester</label><input type="number" min={1} max={12} value={semester} onChange={e => setSemester(e.target.value)} /></div>
         <div className="form-group">
-          <label>Skills I Have</label>
+          <label>Skills I have</label>
           <input value={skillsCan} onChange={e => setSkillsCan(e.target.value)} placeholder="Python, React, Figma..." />
           <span className="form-hint">Comma separated</span>
         </div>
         <div className="form-group">
-          <label>Skills I Want to Learn</label>
+          <label>Skills I want to learn</label>
           <input value={skillsWant} onChange={e => setSkillsWant(e.target.value)} placeholder="Machine Learning, Marketing..." />
           <span className="form-hint">Comma separated</span>
         </div>
@@ -1458,19 +1360,17 @@ function SettingsPage() {
 // ============ NOTIFICATIONS PAGE ============
 function NotificationsPage() {
   const { notifications, navigate, showToast } = useApp();
-
   useEffect(() => {
     api('/api/data', { method: 'POST', body: JSON.stringify({ action: 'read_notifications' }) }).catch(() => {});
   }, []);
-
   return (
     <>
       <PageHeader title="Notifications" back="home" />
       <div className="page-body">
         {notifications.length === 0 ? (
-          <EmptyState icon="🔔" title="No notifications" description="You're all caught up!" />
+          <EmptyState icon="🔔" title="No notifications" description="When someone connects, messages you, or reacts to your post, it shows up here." />
         ) : notifications.map(n => (
-          <div key={n.id} className={`card animate-in ${!n.read ? '' : ''}`} style={{ marginBottom: 8, padding: 16, borderLeft: !n.read ? '3px solid var(--accent-primary)' : 'none' }}>
+          <div key={n.id} className="card animate-in" style={{ marginBottom: 8, padding: 16, borderLeft: !n.read ? '3px solid var(--accent-primary)' : 'none' }}>
             <div className="flex items-center gap-md">
               <div style={{ width: 40, height: 40, borderRadius: 'var(--radius-md)', background: 'var(--accent-primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 {n.type === 'interest' ? '❤️' : n.type === 'connection' ? '🤝' : '🔔'}
@@ -1529,7 +1429,7 @@ function MessagesPage() {
           </div>
         </div>
         <div style={{ flex: 1, padding: 16, overflowY: 'auto', maxHeight: 'calc(100dvh - 200px)' }}>
-          {messages.length === 0 && <EmptyState icon="💬" title="Start the conversation" description="Say hello!" />}
+          {messages.length === 0 && <EmptyState icon="💬" title="Say hello!" description="Start the conversation." />}
           {messages.map(m => (
             <div key={m.id} style={{ display: 'flex', justifyContent: m.sender_id === user.id ? 'flex-end' : 'flex-start', marginBottom: 8 }}>
               <div style={{ maxWidth: '75%', padding: '10px 14px', borderRadius: 'var(--radius-lg)', background: m.sender_id === user.id ? 'var(--accent-primary)' : 'var(--bg-tertiary)', color: m.sender_id === user.id ? 'white' : 'var(--text-primary)', fontSize: '0.9375rem' }}>
@@ -1551,7 +1451,7 @@ function MessagesPage() {
       <PageHeader title="Messages" back="home" />
       <div className="page-body">
         {loading ? <SkeletonCards count={3} /> : connections.length === 0 ? (
-          <EmptyState icon="💬" title="No messages yet" description="Connect with people to start conversations!" action="Find People" onAction={() => navigate('people')} />
+          <EmptyState icon="💬" title="No messages yet" description="Connect with a student from Find People and your chat starts here." action="Find People" onAction={() => navigate('people')} />
         ) : connections.map(c => {
           const otherName = c.from_user_id === user.id ? c.to_name : c.from_name;
           return (

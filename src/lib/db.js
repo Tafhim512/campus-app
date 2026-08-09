@@ -303,4 +303,12 @@ export async function initializeDatabase() {
       events_attended INT DEFAULT 0
     );
   `);
+
+  // Demo-data separation: flag seeded sample users/posts so real students never
+  // see fictional social activity. Official IUBAT info (courses/faculty/clubs)
+  // is always shown. Idempotent across deploys.
+  await db.exec(`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS is_demo INT DEFAULT 0;
+    ALTER TABLE posts ADD COLUMN IF NOT EXISTS is_demo INT DEFAULT 0;
+  `);
 }
