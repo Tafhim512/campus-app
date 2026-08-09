@@ -77,16 +77,16 @@ let readyPromise = null;
 export async function ensureReady() {
   if (!readyPromise) {
     // Single in-flight init across all concurrent requests on this instance,
-    // so we never run CREATE TABLE / first connection twice and 500 on cold start.
+    // with retries to absorb Vercel+Supabase cold-start connection flakiness.
     readyPromise = (async () => {
       let lastErr;
-      for (let attempt = 1; attempt <= 3; attempt++) {
+      for (let attempt = 1; attempt <= 5; attempt++) {
         try {
           await initializeDatabase();
           return;
         } catch (err) {
           lastErr = err;
-          await new Promise((r) => setTimeout(r, 300 * attempt));
+          await new Promise((r) => setTimeout(r, 400 * attempt));
         }
       }
       readyPromise = null; // allow a future retry instead of staying broken
@@ -312,6 +312,11 @@ export async function initializeDatabase() {
     ALTER TABLE posts ADD COLUMN IF NOT EXISTS is_demo INT DEFAULT 0;
   `);
   // Idempotent: flag sample data so real students never see fictional activity.
-  const { backfillDemo } = await import('./seed.js');
-  await backfillDemo();
+  // Non-fatal: a backfill failure must never block schema initialization.
+  try {
+    const { backfillDemo } = await import('./seed.js');
+    await backfillDemo();
+  } catch (e) {
+    console.error('backfillDemo skipped:', e.message);
+  }
 }
