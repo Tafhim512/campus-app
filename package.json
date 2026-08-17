@@ -1,23 +1,19 @@
 {
   "name": "campus-app",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "migrate": "node scripts/migrate.js"
+    "seed": "node scripts/genSeed.mjs"
   },
   "dependencies": {
-    "bcryptjs": "^3.0.3",
-    "better-sqlite3": "^13.0.3",
-    "dotenv": "^17.4.2",
-    "jsonwebtoken": "^9.0.3",
+    "@supabase/supabase-js": "^2.45.0",
     "lucide-react": "^1.31.0",
     "next": "16.3.0",
     "pg": "^8.23.0",
     "react": "19.2.8",
-    "react-dom": "19.2.8",
-    "uuid": "^14.0.1"
+    "react-dom": "19.2.8"
   }
 }

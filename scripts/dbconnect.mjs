@@ -1,0 +1,26 @@
+import pg from 'pg';
+const conn = 'postgresql://postgres:kaynat103286@db.wsbxgosegbivahpdqqsa.supabase.co:5432/postgres';
+const client = new pg.Client({ connectionString: conn, ssl: { rejectUnauthorized: false } });
+await client.connect();
+try {
+  const tables = await client.query(
+    `select table_name from information_schema.tables where table_schema='public' order by table_name`
+  );
+  console.log('TABLES:', tables.rows.map(r => r.table_name).join(', ') || '(none)');
+  const fac = await client.query(`select count(*)::int as c from faculty`).catch(() => ({ rows: [{ c: 'n/a' }] }));
+  console.log('FACULTY COUNT:', fac.rows[0]?.c);
+  const prof = await client.query(`select count(*)::int as c from profiles`).catch(() => ({ rows: [{ c: 'n/a' }] }));
+  console.log('PROFILES COUNT:', prof.rows[0]?.c);
+  // try to read jwt secret from vault
+  for (const q of [
+    `select decrypted_secret from vault.decrypted_secrets where name='jwt-secret'`,
+    `select decrypted_secret from vault.decrypted_secrets where name='JWT_SECRET'`,
+  ]) {
+    try {
+      const r = await client.query(q);
+      if (r.rows[0]?.decrypted_secret) { console.log('JWT_SECRET_FOUND:', r.rows[0].decrypted_secret); break; }
+    } catch (e) { /* vault not present */ }
+  }
+} finally {
+  await client.end();
+}
