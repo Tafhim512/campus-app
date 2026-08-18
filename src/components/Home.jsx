@@ -17,7 +17,7 @@ const TYPES = [
   { key: 'lostfound', label: 'Lost' },
 ];
 
-export default function Home({ me, go, onOpenPost, onOpenUser, openFaculty }) {
+export default function Home({ me, go, onOpenPost, onOpenUser, openFaculty, rail = { trending: [], faculty: [] } }) {
   const [type, setType] = useState('all');
   const [sort, setSort] = useState('recent');
   const [posts, setPosts] = useState(null);
@@ -136,6 +136,43 @@ export default function Home({ me, go, onOpenPost, onOpenUser, openFaculty }) {
           )}
         </>
       )}
+
+      {/* Mobile-only: surface the desktop right-rail content */}
+      <div className="mobile-rail">
+        <div className="card card-pad">
+          <div className="section-title" style={{ margin: '0 0 10px' }}>Trending discussions</div>
+          <div className="list" style={{ gap: 8 }}>
+            {rail.trending.length === 0 && <span className="meta">No discussions yet — start one!</span>}
+            {rail.trending.map((t, i) => (
+              <button key={t.id} className="row gap-2" style={{ background: 'transparent', border: 0, textAlign: 'left', cursor: 'pointer', color: 'var(--ink-2)', fontSize: '0.9rem' }} onClick={() => onOpenPost(t.id)}>
+                <span style={{ color: 'var(--accent)', fontWeight: 800 }}>#{i + 1}</span> {t.title}
+              </button>
+            ))}
+          </div>
+        </div>
+        {rail.faculty.length > 0 && (
+          <div className="card card-pad">
+            <div className="section-title" style={{ margin: '0 0 10px' }}>Top-rated faculty</div>
+            <div className="list" style={{ gap: 10 }}>
+              {rail.faculty.map((f) => (
+                <button key={f.id} onClick={() => openFaculty(f.id)} style={{ background: 'transparent', border: 0, textAlign: 'left', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+                  <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>{f.name}</span>
+                  <span style={{ fontWeight: 800, color: 'var(--accent)' }}>★</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <div className="card card-pad" style={{ background: 'var(--accent-soft)', borderColor: 'transparent' }}>
+          <div className="row gap-2" style={{ alignItems: 'center' }}>
+            <span style={{ fontSize: 22 }}>👋</span>
+            <div>
+              <b style={{ fontSize: '0.92rem' }}>Why IUBAT Campus?</b>
+              <div className="meta">Discover what's happening, who's around, and what students think — all in one place.</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {creating && <Create me={me} onClose={() => setCreating(false)} onCreated={(id) => { setCreating(false); onOpenPost(id); }} />}
     </div>

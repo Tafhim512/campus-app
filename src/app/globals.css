@@ -425,6 +425,16 @@ input, textarea, select { font-family: inherit; }
   * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 }
 
-/* ---------- Config banner ---------- */
-.config-banner { background: var(--live-soft); color: var(--live); border: 1px solid var(--live);
-  padding: 12px 16px; border-radius: var(--r-md); font-size: 0.85rem; margin: 12px; }
+/* ---------- More menu (mobile) ---------- */
+.more-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+  border-radius: var(--r-md); padding: 13px 14px; font-size: 0.95rem; font-weight: 600;
+  cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.more-item:hover { background: var(--surface-hover); }
+.more-item svg { color: var(--accent); flex-shrink: 0; }
+.more-item.danger { color: var(--live); }
+.more-item.danger svg { color: var(--live); }
+
+/* Mobile-only rail content (surfaces desktop right-rail info on small screens) */
+.mobile-rail { display: block; }
+@media (min-width: 960px) { .mobile-rail { display: none; } }

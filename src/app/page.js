@@ -2,11 +2,11 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Home, Compass, MapPin, Plus, User as UserIcon, Search, Bell, Settings, Flame, Users,
-  GraduationCap, Calendar, Briefcase, Package, ShieldAlert, Moon, Sun, X,
+  GraduationCap, Calendar, Briefcase, Package, ShieldAlert, Moon, Sun, X, Menu,
 } from 'lucide-react';
 import { auth, ensureProfile } from '@/lib/db';
 import { isConfigured, supabase } from '@/lib/supabase';
-import { ToastProvider, useToast } from '@/components/ui';
+import { ToastProvider, useToast, Sheet } from '@/components/ui';
 import Auth from '@/components/Auth';
 import ProfileSetup from '@/components/ProfileSetup';
 import HomeView from '@/components/Home';
@@ -116,6 +116,7 @@ function App({ me, onMe, onSignOut }) {
   const [unread, setUnread] = useState(0);
   const [rail, setRail] = useState({ trending: [], faculty: [] });
   const [theme, setTheme] = useState('light');
+  const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => {
     const t = document.documentElement.getAttribute('data-theme') || 'light';
@@ -246,7 +247,7 @@ function App({ me, onMe, onSignOut }) {
                 <b>supabase/schema.sql</b> and <b>supabase/seed.sql</b>.
               </div>
             )}
-            {view === 'home' && <HomeView me={me} go={navigate} onOpenPost={openPost} onOpenUser={openUser} openFaculty={openFaculty} />}
+            {view === 'home' && <HomeView me={me} go={navigate} onOpenPost={openPost} onOpenUser={openUser} openFaculty={openFaculty} rail={rail} />}
             {view === 'discover' && <Discover me={me} go={navigate} onOpenUser={openUser} />}
             {view === 'campus' && <Campus me={me} go={navigate} onOpenUser={openUser} />}
             {view === 'faculty' && <Faculty me={me} go={navigate} onOpen={openFaculty} />}
@@ -319,11 +320,43 @@ function App({ me, onMe, onSignOut }) {
             {t.label}
           </button>
         ))}
-        <button className={'bnav-btn' + (navKey === 'clubs' ? ' active' : '')} onClick={() => navigate('clubs')}>
-          <Users size={20} />
-          Clubs
+        <button className={`bnav-btn ${moreOpen ? 'active' : ''}`} onClick={() => setMoreOpen(true)} aria-label="More">
+          <Menu size={20} />
+          More
         </button>
       </nav>
+
+      {/* More menu (mobile) — everything that lives in the desktop sidebar */}
+      {moreOpen && (
+        <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title="Menu">
+          <div className="list gap-2">
+            <button className="more-item" onClick={() => { setMoreOpen(false); navigate('faculty'); }}>
+              <GraduationCap size={18} /> Faculty &amp; Reviews
+            </button>
+            <button className="more-item" onClick={() => { setMoreOpen(false); navigate('events'); }}>
+              <Calendar size={18} /> Events
+            </button>
+            <button className="more-item" onClick={() => { setMoreOpen(false); navigate('opportunities'); }}>
+              <Briefcase size={18} /> Opportunities
+            </button>
+            <button className="more-item" onClick={() => { setMoreOpen(false); navigate('lostfound'); }}>
+              <Package size={18} /> Lost &amp; Found
+            </button>
+            <button className="more-item" onClick={() => { setMoreOpen(false); navigate('clubs'); }}>
+              <Users size={18} /> Clubs
+            </button>
+            <button className="more-item" onClick={() => { setMoreOpen(false); navigate('profile', { userId: me.id }); }}>
+              <UserIcon size={18} /> My profile
+            </button>
+            <button className="more-item" onClick={() => { setMoreOpen(false); toggleTheme(); }}>
+              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />} {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            </button>
+            <button className="more-item danger" onClick={() => { setMoreOpen(false); auth.signOut(); onSignOut(); }}>
+              <Settings size={18} /> Sign out
+            </button>
+          </div>
+        </Sheet>
+      )}
 
       {creating && (
         <Create
