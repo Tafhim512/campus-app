@@ -127,7 +127,20 @@ function ReviewSheet({ facultyId, onClose, onDone, toast }) {
     if (vals.overall_experience === 0) { toast('Please rate the overall experience', 'err'); return; }
     setBusy(true);
     try {
-      await addFacultyReview(facultyId, { ...vals, comment: comment.trim() || null, is_anonymous: anon });
+      // The database requires every dimension to be between 1 and 5. If the
+      // student only set the overall score, default the rest to it so the
+      // review always saves instead of failing the column checks.
+      const base = vals.overall_experience;
+      const payload = {
+        overall_experience: base,
+        teaching_clarity: vals.teaching_clarity || base,
+        communication: vals.communication || base,
+        workload: vals.workload || base,
+        assessment: vals.assessment || base,
+        comment: comment.trim() || null,
+        is_anonymous: anon,
+      };
+      await addFacultyReview(facultyId, payload);
       toast('Review posted — thank you', 'ok');
       onDone();
     } catch (e) { toast(e.message || 'Could not post review', 'err'); }

@@ -66,7 +66,7 @@ export default function Discover({ me, go, onOpenUser }) {
               <div className="info">
                 <button className="nm" style={{ border: 0, background: 'transparent', padding: 0, cursor: 'pointer', fontSize: '0.98rem' }} onClick={() => onOpenUser(p.id)}>
                   {p.name}
-                  {p.department && <span className="tag tag-dept" style={{ marginLeft: 6 }}>{p.department}</span>}
+                   {p.department && <span className="tag tag-dept" style={{ marginLeft: 6 }}>{(departments.find((d) => d.key === p.department) || {}).short || p.department}</span>}
                   {p.mutualCount > 0 && <span className="mutual" style={{ marginLeft: 6 }}>{p.mutualCount} shared</span>}
                 </button>
                 <div className="meta">{p.semester ? `Semester ${p.semester}` : ''} {p.looking_for ? `· ${p.looking_for}` : ''}</div>

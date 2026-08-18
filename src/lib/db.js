@@ -37,7 +37,7 @@ export const auth = {
 export async function getProfile(id) {
   const { data, error } = await supabase
     .from('profiles')
-    .select('*, department:departments(name, short)')
+    .select('*')
     .eq('id', id)
     .maybeSingle();
   if (error) throw error;
@@ -248,7 +248,7 @@ export async function deleteComment(id) {
 export async function listPeople({ department, interest, skill, me } = {}) {
   let q = supabase
     .from('profiles')
-    .select('*, department:departments(name, short)')
+    .select('*')
     .eq('discovery_enabled', true)
     .order('created_at', { ascending: false })
     .range(0, 49);
@@ -437,7 +437,7 @@ export async function searchAll(term, me) {
   const [people, faculty, posts] = await Promise.all([
     supabase
       .from('profiles')
-      .select('*, department:departments(name, short)')
+      .select('*')
       .eq('discovery_enabled', true)
       .or(`name.ilike.%${t}%,interests.cs.{${t}},skills.cs.{${t}}`)
       .limit(20),

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Heart, MessageCircle, Bookmark, Users, Share2, MoreHorizontal, Trash2, Flag, MapPin, Calendar, Clock } from 'lucide-react';
 import { Avatar, Verified, useToast, Sheet } from '@/components/ui';
 import { timeAgo } from '@/lib/format';
+import { departments } from '@/lib/iubatData';
 import { toggleReaction, toggleSave, toggleInterest, deletePost, submitReport } from '@/lib/db';
 
 function typeLabel(t) {
@@ -67,7 +68,7 @@ export default function PostCard({ post, me, onOpen, onOpenUser, onReport }) {
         <div className="meta-line flex-1">
           <span className="nm">
             {anon ? 'Anonymous' : author?.name || 'Student'}
-            {!anon && author?.department && <span className="tag tag-dept">{author.department}</span>}
+            {!anon && author?.department && <span className="tag tag-dept">{(departments.find((d) => d.key === author.department) || {}).short || author.department}</span>}
           </span>
           <span className="meta">{timeAgo(post.created_at)}{post.location ? ` · ${post.location}` : ''}</span>
         </div>

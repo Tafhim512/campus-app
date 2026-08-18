@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Home, Compass, MapPin, Plus, User as UserIcon, Search, Bell, Settings, Flame, Users,
   GraduationCap, Calendar, Briefcase, Package, ShieldAlert, Moon, Sun, X,
@@ -29,11 +29,21 @@ function Root() {
   const [me, setMe] = useState(null);
   const [status, setStatus] = useState('checking'); // checking | auth | loading | ready | error
   const [fatal, setFatal] = useState(null);
+  const statusRef = useRef(status);
+  useEffect(() => { statusRef.current = status; }, [status]);
 
   useEffect(() => {
     const sub = auth.onAuth((s) => setSession(s));
     auth.session().then(({ data }) => setSession(data.session)).catch(() => setSession(null));
-    return () => sub.unsubscribe();
+    // Safety net: if the session call hangs (bad/missing env, network), never
+    // spin forever on the loading screen — surface a real, actionable error.
+    const bootTimeout = setTimeout(() => {
+      setSession((s) => (s === undefined ? null : s));
+      if (statusRef.current === 'checking') {
+        setFatal('We couldn’t reach the app service. Check your internet connection, or the app may be misconfigured.');
+      }
+    }, 10000);
+    return () => { sub.unsubscribe(); clearTimeout(bootTimeout); };
   }, []);
 
   useEffect(() => {
