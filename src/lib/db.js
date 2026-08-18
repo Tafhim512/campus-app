@@ -55,6 +55,26 @@ export async function saveProfile(id, patch) {
   return data;
 }
 
+// Ensure a profile row exists for the signed-in user. The auth trigger normally
+// creates it, but if that ever fails we create it here so users never get stuck.
+export async function ensureProfile(id, meta = {}) {
+  const { data: existing } = await supabase
+    .from('profiles')
+    .select('id')
+    .eq('id', id)
+    .maybeSingle();
+  if (!existing) {
+    const name = (meta.name || '').trim() || 'IUBAT Student';
+    const { error } = await supabase.from('profiles').insert({
+      id,
+      name,
+      username: meta.username || null,
+    });
+    if (error) throw error;
+  }
+  return getProfile(id);
+}
+
 // ─────────────────────────── Posts / feed ───────────────────────────
 function feedSelect() {
   return [

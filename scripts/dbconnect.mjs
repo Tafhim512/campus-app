@@ -1,5 +1,11 @@
 import pg from 'pg';
-const conn = 'postgresql://postgres:kaynat103286@db.wsbxgosegbivahpdqqsa.supabase.co:5432/postgres';
+// Read the Postgres connection string from the environment. Never hardcode
+// credentials in source — set DATABASE_URL in a local .env (gitignored).
+const conn = process.env.DATABASE_URL;
+if (!conn) {
+  console.error('Set DATABASE_URL (postgresql://user:pass@host:5432/postgres) to use this script.');
+  process.exit(1);
+}
 const client = new pg.Client({ connectionString: conn, ssl: { rejectUnauthorized: false } });
 await client.connect();
 try {

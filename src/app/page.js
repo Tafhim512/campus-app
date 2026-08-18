@@ -4,7 +4,7 @@ import {
   Home, Compass, MapPin, Plus, User as UserIcon, Search, Bell, Settings, Flame, Users,
   GraduationCap, Calendar, Briefcase, Package, ShieldAlert, Moon, Sun, X,
 } from 'lucide-react';
-import { auth, getProfile } from '@/lib/db';
+import { auth, ensureProfile } from '@/lib/db';
 import { isConfigured, supabase } from '@/lib/supabase';
 import { ToastProvider, useToast } from '@/components/ui';
 import Auth from '@/components/Auth';
@@ -21,49 +21,80 @@ import Notifications from '@/components/Notifications';
 import TypeFeed from '@/components/TypeFeed';
 import Create from '@/components/Create';
 import Admin from '@/components/Admin';
+import Clubs from '@/components/Clubs';
 import { Avatar } from '@/components/ui';
 
 function Root() {
   const [session, setSession] = useState(undefined);
   const [me, setMe] = useState(null);
+  const [status, setStatus] = useState('checking'); // checking | auth | loading | ready | error
+  const [fatal, setFatal] = useState(null);
 
   useEffect(() => {
     const sub = auth.onAuth((s) => setSession(s));
-    auth.session().then(({ data }) => setSession(data.session));
+    auth.session().then(({ data }) => setSession(data.session)).catch(() => setSession(null));
     return () => sub.unsubscribe();
   }, []);
 
   useEffect(() => {
     let active = true;
-    if (session?.user) {
-      getProfile(session.user.id)
-        .then((p) => active && setMe(p))
-        .catch(() => active && setMe(null));
-    } else {
+    if (!session?.user) {
       setMe(null);
+      setStatus('auth');
+      return;
     }
-    return () => { active = false; };
+    setStatus('loading');
+    const timeout = setTimeout(() => {
+      if (active && status === 'loading') setFatal('Your profile is taking too long to load. Check your connection and retry.');
+    }, 12000);
+    (async () => {
+      try {
+        const meta = session.user.user_metadata || {};
+        const p = await ensureProfile(session.user.id, {
+          name: meta.name || session.user.email?.split('@')[0],
+          username: meta.username,
+        });
+        if (active) {
+          setMe(p);
+          setStatus('ready');
+        }
+      } catch (e) {
+        if (active) setFatal(e?.message || 'We couldn’t load your profile. Please retry.');
+      }
+    })();
+    return () => { active = false; clearTimeout(timeout); };
   }, [session]);
 
-  if (session === undefined) {
+  const retry = () => {
+    setFatal(null);
+    setStatus('checking');
+    setSession(undefined);
+    auth.session().then(({ data }) => setSession(data.session)).catch(() => setSession(null));
+  };
+
+  if (fatal) {
+    return (
+      <div className="app center" style={{ minHeight: '100vh', flexDirection: 'column', gap: 14, padding: 24, textAlign: 'center' }}>
+        <div className="brand"><span className="dot">i</span> CAMPUS</div>
+        <b style={{ fontSize: '1.05rem' }}>Something went wrong</b>
+        <span className="meta" style={{ maxWidth: 320 }}>{fatal}</span>
+        <button className="btn btn-primary" onClick={retry}>Retry</button>
+      </div>
+    );
+  }
+  if (status === 'checking' || status === 'loading') {
     return (
       <div className="app center" style={{ minHeight: '100vh' }}>
         <span className="spin" style={{ width: 28, height: 28, border: '3px solid var(--border-strong)', borderTopColor: 'var(--accent)', borderRadius: '50%', display: 'inline-block' }} />
       </div>
     );
   }
-  if (!session) return <Auth />;
-  if (!me) {
-    return (
-      <div className="app center" style={{ minHeight: '100vh' }}>
-        <span className="spin" style={{ width: 28, height: 28, border: '3px solid var(--border-strong)', borderTopColor: 'var(--accent)', borderRadius: '50%', display: 'inline-block' }} />
-      </div>
-    );
-  }
+  if (status === 'auth') return <Auth />;
+  if (!me) return <Auth />;
   if (!me.department || !me.name) {
     return <ProfileSetup me={me} onDone={(p) => setMe(p)} />;
   }
-  return <App me={me} onMe={setMe} onSignOut={() => setSession(null)} />;
+  return <App me={me} onMe={setMe} onSignOut={() => { setSession(null); setMe(null); setStatus('auth'); }} />;
 }
 
 function App({ me, onMe, onSignOut }) {
@@ -153,6 +184,9 @@ function App({ me, onMe, onSignOut }) {
           <button className={`nav-item ${navKey === 'lostfound' ? 'active' : ''}`} onClick={() => navigate('lostfound')}>
             <Package size={20} /> Lost &amp; Found
           </button>
+          <button className={`nav-item ${navKey === 'clubs' ? 'active' : ''}`} onClick={() => navigate('clubs')}>
+            <Users size={20} /> Clubs
+          </button>
 
           <div className="sidebar-foot">
             {me.role === 'admin' && (
@@ -215,6 +249,7 @@ function App({ me, onMe, onSignOut }) {
             {view === 'events' && <TypeFeed type="event" me={me} go={navigate} onOpenPost={openPost} onOpenUser={openUser} />}
             {view === 'opportunities' && <TypeFeed type="opportunity" me={me} go={navigate} onOpenPost={openPost} onOpenUser={openUser} />}
             {view === 'lostfound' && <TypeFeed type="lostfound" me={me} go={navigate} onOpenPost={openPost} onOpenUser={openUser} />}
+            {view === 'clubs' && <Clubs me={me} go={navigate} />}
             {view === 'admin' && me.role === 'admin' && <Admin me={me} go={navigate} toast={toast} />}
           </div>
         </main>
@@ -274,6 +309,10 @@ function App({ me, onMe, onSignOut }) {
             {t.label}
           </button>
         ))}
+        <button className={'bnav-btn' + (navKey === 'clubs' ? ' active' : '')} onClick={() => navigate('clubs')}>
+          <Users size={20} />
+          Clubs
+        </button>
       </nav>
 
       {creating && (
@@ -291,7 +330,7 @@ function viewTitle(v) {
   const map = {
     discover: 'Discover IUBAT', campus: 'Campus', faculty: 'Faculty', 'faculty-detail': 'Faculty',
     profile: 'Profile', user: 'Profile', post: 'Post', search: 'Search', notifications: 'Notifications',
-    events: 'Events', opportunities: 'Opportunities', lostfound: 'Lost & Found', admin: 'Admin',
+    events: 'Events', opportunities: 'Opportunities', lostfound: 'Lost & Found', clubs: 'Clubs', admin: 'Admin',
   };
   return map[v] || 'CAMPUS';
 }
